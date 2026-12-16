@@ -141,7 +141,7 @@
       padding: 4px 8px;
       text-align: right;
       flex-shrink: 0;
-      max-width: 190px;
+      max-width: 195px;
     }
 
     .clock-time {
@@ -685,11 +685,11 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v3",
-      grupoSel: "sivm_grupo_sel_v3",
-      colaOffline: "sivm_offline_queue_v3",
-      actividadHoy: "sivm_actividad_hoy_v3",
-      horario: "sivm_horario_cache_v3"
+      grupos: "sivm_grupos_cache_v4",
+      grupoSel: "sivm_grupo_sel_v4",
+      colaOffline: "sivm_offline_queue_v4",
+      actividadHoy: "sivm_actividad_hoy_v4",
+      horario: "sivm_horario_cache_v4"
     };
 
     let pestanaActual = "asistencia";
@@ -818,6 +818,7 @@
 
     async function cargarHorario() {
       const asigEl = document.getElementById("asignaturaActual");
+      const rangeEl = document.getElementById("rangoHorarioActual");
       const cached = leerHorarioCacheLocal();
       if (cached.length > 0) {
         horarioCache = cached;
@@ -825,12 +826,10 @@
       }
 
       try {
-        const url = new URL(WEB_APP_URL);
-        url.searchParams.set("accion", "horario");
-        url.searchParams.set("_t", Date.now());
-        const resp = await fetch(url.toString(), { method: "GET", cache: "no-store" });
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const data = await resp.json();
+        const url = WEB_APP_URL + "?accion=horario&_t=" + Date.now();
+        const resp = await fetch(url, { method: "GET", cache: "no-store", redirect: "follow" });
+        const texto = await resp.text();
+        const data = JSON.parse(texto);
 
         const lista = Array.isArray(data)
           ? data
@@ -842,9 +841,9 @@
         guardarHorarioCacheLocal(lista);
         actualizarHorarioEnEncabezado();
       } catch (err) {
-        if (!horarioCache.length && asigEl) {
-          asigEl.textContent = "Error horario";
-          document.getElementById("rangoHorarioActual").textContent = err.message || "Fetch fallo";
+        if (asigEl && rangeEl) {
+          asigEl.textContent = "Sin horario";
+          rangeEl.textContent = String(err && err.message ? err.message : err).slice(0, 24);
         }
       }
     }
@@ -1175,9 +1174,9 @@
         if (v !== undefined && v !== null) url.searchParams.set(k, v);
       });
       url.searchParams.set("_t", Date.now());
-      const resp = await fetch(url.toString(), { method: "GET", cache: "no-store" });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      return await resp.json();
+      const resp = await fetch(url.toString(), { method: "GET", cache: "no-store", redirect: "follow" });
+      const texto = await resp.text();
+      return JSON.parse(texto);
     }
 
     async function apiPost(payload) {
@@ -1188,10 +1187,11 @@
       const resp = await fetch(WEB_APP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        redirect: "follow"
       });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      return await resp.json();
+      const texto = await resp.text();
+      return JSON.parse(texto);
     }
 
     function aplicarListaGruposEnUI(lista, grupoPreferido = "") {
@@ -1368,210 +1368,3 @@
           return;
         }
         if (grupoSeleccionado === nombreGrupo) grupoSeleccionado = "";
-        setEstadoGrupos("Grupo '" + nombreGrupo + "' eliminado.", "ok");
-        await cargarGrupos();
-      } catch (err) {
-        setEstadoGrupos("Error: " + err.message, "err");
-      }
-    }
-
-    async function iniciarCamara() {
-      if (!grupoSeleccionado) {
-        mostrarRetroalimentacion("err", "Seleccione un grupo primero.");
-        return;
-      }
-
-      if (modoActual === "calificar") {
-        const act = document.getElementById("inputActividad").value.trim();
-        if (!act) {
-          mostrarRetroalimentacion("err", "Escriba el nombre de la actividad.");
-          return;
-        }
-        if (calificacionSeleccionada === null || calificacionSeleccionada < 5 || calificacionSeleccionada > 10) {
-          mostrarRetroalimentacion("err", "Seleccione una calificación de 5 a 10.");
-          return;
-        }
-      }
-
-      if (escaneando) return;
-
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          mostrarRetroalimentacion("err", "Cámara no disponible en este navegador.");
-          return;
-        }
-
-        streamActivo = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false
-        });
-
-        const video = document.getElementById("video");
-        const placeholder = document.getElementById("camPlaceholder");
-        video.srcObject = streamActivo;
-        video.classList.remove("hidden");
-        placeholder.classList.add("hidden");
-
-        await video.play();
-
-        escaneando = true;
-        document.getElementById("btnIniciarCamara").disabled = true;
-        document.getElementById("btnDetenerCamara").disabled = false;
-
-        setEstado("Escaneando QR...", "");
-        rafId = requestAnimationFrame(bucleEscaneo);
-      } catch (err) {
-        mostrarRetroalimentacion("err", "Error de cámara: " + err.message);
-      }
-    }
-
-    function detenerCamara() {
-      escaneando = false;
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      if (streamActivo) {
-        streamActivo.getTracks().forEach(t => t.stop());
-        streamActivo = null;
-      }
-
-      const video = document.getElementById("video");
-      const placeholder = document.getElementById("camPlaceholder");
-      video.pause();
-      video.srcObject = null;
-      video.classList.add("hidden");
-      placeholder.classList.remove("hidden");
-
-      document.getElementById("btnIniciarCamara").disabled = false;
-      document.getElementById("btnDetenerCamara").disabled = true;
-      document.getElementById("visorMarco").classList.remove("status-ok", "status-dup", "status-err");
-      setEstado("Cámara detenida.", "");
-    }
-
-    function bucleEscaneo() {
-      if (!escaneando) return;
-
-      const video = document.getElementById("video");
-      const canvas = document.getElementById("canvasOculto");
-
-      if (video.readyState === video.HAVE_ENOUGH_DATA && !procesandoLectura) {
-        const w = video.videoWidth;
-        const h = video.videoHeight;
-        if (w > 0 && h > 0) {
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d", { willReadFrequently: true });
-          ctx.drawImage(video, 0, 0, w, h);
-          const imageData = ctx.getImageData(0, 0, w, h);
-          const code = jsQR(imageData.data, imageData.width, imageData.height, {
-            inversionAttempts: "dontInvert"
-          });
-
-          if (code && code.data) {
-            const valorQr = code.data.trim();
-            const ahora = Date.now();
-            const repetido = valorQr === ultimoCodigo && (ahora - ultimoTiempoLectura) < DEBOUNCE_MS;
-            if (!repetido && valorQr) {
-              ultimoCodigo = valorQr;
-              ultimoTiempoLectura = ahora;
-              procesarQrDetectado(valorQr);
-            }
-          }
-        }
-      }
-
-      rafId = requestAnimationFrame(bucleEscaneo);
-    }
-
-    async function procesarQrDetectado(codigoQr) {
-      if (!grupoSeleccionado) {
-        mostrarRetroalimentacion("err", "Seleccione un grupo.");
-        return;
-      }
-
-      procesandoLectura = true;
-      const payload = {
-        grupo: grupoSeleccionado,
-        codigo: codigoQr,
-        qr: codigoQr,
-        id: codigoQr
-      };
-
-      let etiquetaResumen = "";
-
-      if (modoActual === "asistencia") {
-        payload.accion = "asistencia";
-        payload.modo = "asistencia";
-        etiquetaResumen = "[" + grupoSeleccionado + "] Asistencia · " + codigoQr;
-        setEstado("Registrando asistencia: " + codigoQr + "...", "");
-      } else {
-        const actividad = document.getElementById("inputActividad").value.trim();
-        if (!actividad || calificacionSeleccionada === null) {
-          mostrarRetroalimentacion("err", "Falta actividad o calificación.");
-          procesandoLectura = false;
-          return;
-        }
-        payload.accion = "calificar";
-        payload.modo = "calificar";
-        payload.actividad = actividad;
-        payload.calificacion = calificacionSeleccionada;
-        etiquetaResumen = "[" + grupoSeleccionado + "] " + actividad + " (" + calificacionSeleccionada + ") · " + codigoQr;
-        setEstado("Guardando " + calificacionSeleccionada + " en '" + actividad + "'...", "");
-      }
-
-      if (!navigator.onLine) {
-        encolarRegistroOffline(payload);
-        registrarActividadHoy(etiquetaResumen, true);
-        actualizarIndicadorConexion(true);
-        mostrarRetroalimentacion("ok", "Guardado sin conexión en cola: " + codigoQr);
-        procesandoLectura = false;
-        return;
-      }
-
-      try {
-        const res = await apiPost(payload);
-        actualizarIndicadorConexion(false);
-
-        if (!res || res.ok === false) {
-          mostrarRetroalimentacion("err", (res && (res.mensaje || res.error)) || "Error al registrar.");
-        } else if (res.duplicado === true || res.estado === "duplicado" || /ya registrado|duplicad/i.test(String(res.mensaje || ""))) {
-          mostrarRetroalimentacion("dup", res.mensaje || "Ya registrado: " + codigoQr);
-        } else {
-          registrarActividadHoy(etiquetaResumen, false);
-          mostrarRetroalimentacion("ok", res.mensaje || "Registrado: " + codigoQr);
-        }
-      } catch (_) {
-        encolarRegistroOffline(payload);
-        registrarActividadHoy(etiquetaResumen, true);
-        actualizarIndicadorConexion(true);
-        mostrarRetroalimentacion("ok", "Sin red: guardado en cola local (" + codigoQr + ")");
-      } finally {
-        procesandoLectura = false;
-      }
-    }
-
-    window.addEventListener("online", () => {
-      actualizarIndicadorConexion(false);
-      sincronizarColaOffline();
-      cargarHorario();
-    });
-
-    window.addEventListener("offline", () => {
-      actualizarIndicadorConexion(true);
-    });
-
-    // Inicialización
-    actualizarReloj();
-    setInterval(actualizarReloj, 1000);
-    actualizarIndicadorConexion();
-    renderActividadHoy();
-    actualizarBotonColaOffline();
-    cargarGrupos();
-    cargarHorario();
-    if (navigator.onLine && leerColaOffline().length > 0) {
-      sincronizarColaOffline();
-    }
-  </script>
-</body>
-</html>
