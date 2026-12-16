@@ -7,12 +7,12 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
       --text: #f8fafc;
-      --muted: #cbd5e1;
-      --border: #475569;
+      --muted: #94a3b8;
+      --border: #334155;
 
       --blue: #1d4ed8;
       --blue-hover: #1e40af;
@@ -23,7 +23,7 @@
       --red-hover: #991b1b;
       --purple: #6d28d9;
       --purple-hover: #5b21b6;
-      --dark: #0b1120;
+      --dark: #070c17;
     }
 
     * {
@@ -37,45 +37,61 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 400;
-      line-height: 1.4;
-      min-height: 100vh;
+      line-height: 1.3;
+      min-height: 100dvh;
     }
 
     .app-wrap {
-      max-width: 760px;
+      max-width: 430px;
       margin: 0 auto;
-      padding: 16px 16px 40px;
+      padding: 8px 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 7px;
     }
 
-    /* Encabezado superior */
+    /* Encabezado compacto con logotipo SVG */
     .top-header {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
+      border-radius: 12px;
+      padding: 7px 10px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logo-svg {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: block;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 0.98rem;
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-sub {
-      margin: 3px 0 0;
-      font-size: 0.85rem;
+      margin: 1px 0 0;
+      font-size: 0.72rem;
       font-weight: 400;
       color: var(--muted);
     }
@@ -83,14 +99,14 @@
     .clock-box {
       background: var(--dark);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 14px;
+      border-radius: 8px;
+      padding: 4px 8px;
       text-align: right;
-      min-width: 148px;
+      flex-shrink: 0;
     }
 
     .clock-time {
-      font-size: 1.05rem;
+      font-size: 0.84rem;
       font-weight: 500;
       color: var(--text);
       display: block;
@@ -98,64 +114,31 @@
     }
 
     .clock-date {
-      font-size: 0.8rem;
+      font-size: 0.68rem;
       font-weight: 400;
       color: var(--muted);
       display: block;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Barra de estado rápido */
-    .quick-strip {
-      background: var(--dark);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.875rem;
-      font-weight: 400;
-      color: var(--muted);
-    }
-
-    .quick-badge {
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 3px 10px;
-      border-radius: 7px;
-      font-weight: 500;
-    }
-
-    /* Navegación por 4 pestañas */
+    /* 4 pestañas en una sola fila */
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .nav-tabs {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      gap: 5px;
     }
 
     .tab-btn {
-      min-height: 50px;
+      min-height: 34px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 9px;
       background: var(--surface);
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 12px;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      padding: 4px 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
 
     .tab-btn.active {
@@ -165,100 +148,128 @@
       font-weight: 600;
     }
 
-    /* Paneles de pestaña */
+    /* Panel compacto */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 7px;
     }
 
-    .panel-header {
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .label-mini {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .tag-activo {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #93c5fd;
+    }
+
+    /* Grupos en botones pequeños horizontales */
+    .chips-horizontal {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--surface-2);
+      gap: 5px;
+      align-items: center;
     }
 
-    .panel-title {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .panel-meta {
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: var(--muted);
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 500;
-      margin-bottom: 6px;
-      color: var(--muted);
-    }
-
-    select,
-    input[type="text"],
-    input[type="number"] {
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #64748b;
+    .chip-btn {
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
       background: var(--dark);
       color: var(--text);
-      font-size: 0.975rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip-btn.selected {
+      background: var(--blue);
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Calificaciones 5 a 10 en botones pequeños horizontales */
+    .grades-horizontal {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      justify-content: space-between;
+    }
+
+    .grade-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--dark);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .grade-btn.selected {
+      background: var(--purple);
+      border-color: #c4b5fd;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--dark);
+      color: var(--text);
+      font-size: 0.86rem;
       font-weight: 400;
     }
 
-    select:focus,
-    input:focus {
+    input[type="text"]:focus {
       outline: 2px solid #60a5fa;
       border-color: #93c5fd;
-    }
-
-    .grade-row {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 540px) {
-      .grade-row {
-        grid-template-columns: 1fr;
-      }
     }
 
     .cam-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 6px;
     }
 
     .btn {
-      min-height: 52px;
+      min-height: 38px;
       border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
       font-weight: 500;
       color: #ffffff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
     }
 
     .btn:disabled {
@@ -266,52 +277,28 @@
       cursor: not-allowed;
     }
 
-    .btn-blue {
-      background: var(--blue);
-    }
-
-    .btn-blue:hover:not(:disabled) {
-      background: var(--blue-hover);
-    }
-
-    .btn-green {
-      background: var(--green);
-    }
-
-    .btn-green:hover:not(:disabled) {
-      background: var(--green-hover);
-    }
-
-    .btn-red {
-      background: var(--red);
-    }
-
-    .btn-red:hover:not(:disabled) {
-      background: var(--red-hover);
-    }
-
-    .btn-purple {
-      background: var(--purple);
-    }
-
-    .btn-purple:hover:not(:disabled) {
-      background: var(--purple-hover);
-    }
-
+    .btn-blue { background: var(--blue); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-green { background: var(--green); }
+    .btn-green:hover:not(:disabled) { background: var(--green-hover); }
+    .btn-red { background: var(--red); }
+    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
+    .btn-purple { background: var(--purple); }
+    .btn-purple:hover:not(:disabled) { background: var(--purple-hover); }
     .btn-dark {
       background: var(--dark);
       border-color: var(--border);
       color: var(--text);
     }
 
-    /* Visor de cámara con semáforo */
+    /* Visor compacto para caber sin scroll */
     .scanner-frame {
       position: relative;
-      background: #050811;
-      border-radius: 14px;
-      border: 4px solid var(--border);
+      background: #03060d;
+      border-radius: 10px;
+      border: 3px solid var(--border);
       overflow: hidden;
-      min-height: 270px;
+      height: 215px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -320,44 +307,44 @@
 
     .scanner-frame.status-ok {
       border-color: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
     }
 
     .scanner-frame.status-dup {
       border-color: var(--yellow);
-      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3);
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35);
     }
 
     .scanner-frame.status-err {
       border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
     }
 
     video#video {
       width: 100%;
-      max-height: 410px;
+      height: 100%;
       display: block;
       object-fit: cover;
     }
 
     .cam-placeholder {
-      padding: 24px 16px;
+      padding: 12px;
       text-align: center;
       color: var(--muted);
       font-weight: 400;
-      font-size: 0.925rem;
+      font-size: 0.8rem;
     }
 
-    /* Caja de estado */
+    /* Estado compacto */
     .status-box {
       background: var(--dark);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.925rem;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
       font-weight: 500;
       color: var(--text);
-      min-height: 52px;
+      min-height: 34px;
       display: flex;
       align-items: center;
     }
@@ -384,52 +371,40 @@
     .create-group-row {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 10px;
+      gap: 6px;
     }
 
-    @media (max-width: 520px) {
-      .create-group-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .group-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .group-item {
+    .group-manage-row {
       background: var(--dark);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 9px;
+      padding: 7px 9px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
     }
 
-    .group-name {
-      font-size: 0.975rem;
+    .group-manage-name {
+      font-size: 0.82rem;
       font-weight: 500;
       color: var(--text);
-      word-break: break-word;
-      flex: 1 1 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .group-actions {
+    .group-manage-btns {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
-    .btn-sm {
-      min-height: 42px;
-      padding: 7px 14px;
-      font-size: 0.875rem;
-      border-radius: 9px;
+    .btn-xs {
+      min-height: 28px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      border-radius: 6px;
     }
 
     .hidden {
@@ -439,11 +414,19 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- Encabezado superior -->
+    <!-- Encabezado con logotipo SVG -->
     <header class="top-header">
-      <div>
-        <h1 class="brand-title">Scanner ing Vicente Monroy</h1>
-        <p class="brand-sub">Control académico por código QR</p>
+      <div class="brand-left">
+        <svg class="logo-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+          <path d="M10 14V10H14M26 10H30V14M30 26V30H26M14 30H10V26" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="14" y="14" width="12" height="12" rx="2" fill="#0b1120" stroke="#93c5fd" stroke-width="1.5"/>
+          <line x1="8" y1="20" x2="32" y2="20" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div style="min-width:0;">
+          <h1 class="brand-title">Scanner ing Vicente Monroy</h1>
+          <p class="brand-sub">Control QR · Asistencia y calificaciones</p>
+        </div>
       </div>
       <div class="clock-box" aria-live="off">
         <span id="relojHora" class="clock-time">--:--:--</span>
@@ -451,152 +434,92 @@
       </div>
     </header>
 
-    <!-- Datos rápidos -->
-    <section class="quick-strip" aria-label="Resumen rápido">
-      <span>Grupo activo: <span id="badgeGrupo" class="quick-badge">Sin seleccionar</span></span>
-      <span>Pestaña: <span id="badgePestana" class="quick-badge">Inicio</span></span>
-      <span>Modo: <span id="badgeModo" class="quick-badge">Asistencia</span></span>
-    </section>
-
-    <!-- Navegación por 4 pestañas -->
-    <nav class="nav-tabs" aria-label="Secciones principales">
-      <button id="tabInicio" type="button" class="tab-btn active" onclick="cambiarPestana('inicio')">
-        Inicio
-      </button>
-      <button id="tabAsistencia" type="button" class="tab-btn" onclick="cambiarPestana('asistencia')">
-        Asistencia
-      </button>
-      <button id="tabCalificar" type="button" class="tab-btn" onclick="cambiarPestana('calificar')">
-        Calificar
-      </button>
-      <button id="tabGrupos" type="button" class="tab-btn" onclick="cambiarPestana('grupos')">
-        Grupos
-      </button>
+    <!-- 4 Pestañas -->
+    <nav class="nav-tabs" aria-label="Pestañas">
+      <button id="tabInicio" type="button" class="tab-btn active" onclick="cambiarPestana('inicio')">Inicio</button>
+      <button id="tabAsistencia" type="button" class="tab-btn" onclick="cambiarPestana('asistencia')">Asistencia</button>
+      <button id="tabCalificar" type="button" class="tab-btn" onclick="cambiarPestana('calificar')">Calificar</button>
+      <button id="tabGrupos" type="button" class="tab-btn" onclick="cambiarPestana('grupos')">Grupos</button>
     </nav>
 
-    <!-- Selector compartido de grupo para vistas de escaneo -->
-    <section id="bloqueGrupoCompartido" class="panel">
-      <div>
-        <label for="selGrupo" class="field-label">Grupo de trabajo</label>
-        <select id="selGrupo" onchange="onGrupoChange()">
-          <option value="">Cargando grupos...</option>
-        </select>
+    <!-- Selector horizontal de grupos -->
+    <section id="bloqueGruposHorizontal" class="panel">
+      <div class="row-between">
+        <span class="label-mini">Grupos</span>
+        <span id="grupoSeleccionadoTexto" class="tag-activo">Sin grupo</span>
+      </div>
+      <div id="botonesGruposHorizontal" class="chips-horizontal">
+        <span class="label-mini">Cargando...</span>
       </div>
     </section>
 
-    <!-- PESTAÑA 1: INICIO -->
+    <!-- PESTAÑA INICIO -->
     <main id="pestanaInicio" class="panel">
-      <div class="panel-header">
-        <h2 class="panel-title">Escáner general</h2>
-        <span class="panel-meta">Lectura continua QR</span>
-      </div>
-
       <div class="cam-controls">
-        <button id="btnIniciarCamara" type="button" class="btn btn-green" onclick="iniciarCamara()">
-          Iniciar camara
-        </button>
-        <button id="btnDetenerCamara" type="button" class="btn btn-red" onclick="detenerCamara()" disabled>
-          Detener camara
-        </button>
+        <button id="btnIniciarCamara" type="button" class="btn btn-green" onclick="iniciarCamara()">Iniciar camara</button>
+        <button id="btnDetenerCamara" type="button" class="btn btn-red" onclick="detenerCamara()" disabled>Detener camara</button>
       </div>
     </main>
 
-    <!-- PESTAÑA 2: ASISTENCIA -->
+    <!-- PESTAÑA ASISTENCIA -->
     <section id="pestanaAsistencia" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title">Control de asistencia</h2>
-        <span id="fechaAsistenciaLabel" class="panel-meta">Fecha: --/--/----</span>
+      <div class="row-between">
+        <span class="label-mini">Pase de lista (A)</span>
+        <span id="fechaAsistenciaLabel" class="tag-activo">--/--/----</span>
       </div>
-
-      <p class="brand-sub" style="margin:0;">
-        Registra asistencia ("A") en la fecha del día para el grupo seleccionado sin duplicar registros.
-      </p>
-
       <div class="cam-controls">
-        <button type="button" class="btn btn-green" onclick="iniciarCamara()">
-          Iniciar camara
-        </button>
-        <button type="button" class="btn btn-red" onclick="detenerCamara()">
-          Detener camara
-        </button>
+        <button type="button" class="btn btn-green" onclick="iniciarCamara()">Iniciar camara</button>
+        <button type="button" class="btn btn-red" onclick="detenerCamara()">Detener camara</button>
       </div>
     </section>
 
-    <!-- PESTAÑA 3: CALIFICAR -->
+    <!-- PESTAÑA CALIFICAR -->
     <section id="pestanaCalificar" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title">Registro de calificaciones</h2>
-        <span class="panel-meta">Escala permitida: 5 a 10</span>
+      <input id="inputActividad" type="text" placeholder="Actividad (ej. Práctica 1, Examen)" />
+      <div class="row-between">
+        <span class="label-mini">Calificación</span>
+        <span id="calificacionActivaTexto" class="tag-activo">Seleccione 5 a 10</span>
       </div>
-
-      <div class="grade-row">
-        <div>
-          <label for="inputActividad" class="field-label">Nombre de la actividad</label>
-          <input id="inputActividad" type="text" placeholder="Ej. Actividad 1, Examen, Práctica" />
-        </div>
-        <div>
-          <label for="inputCalificacion" class="field-label">Calificación (5 a 10)</label>
-          <input id="inputCalificacion" type="number" min="5" max="10" step="any" placeholder="5 - 10" />
-        </div>
+      <div id="botonesCalificacion" class="grades-horizontal" role="group" aria-label="Calificación de 5 a 10">
+        <button type="button" class="grade-btn" data-grade="5" onclick="seleccionarCalificacion(5)">5</button>
+        <button type="button" class="grade-btn" data-grade="6" onclick="seleccionarCalificacion(6)">6</button>
+        <button type="button" class="grade-btn" data-grade="7" onclick="seleccionarCalificacion(7)">7</button>
+        <button type="button" class="grade-btn" data-grade="8" onclick="seleccionarCalificacion(8)">8</button>
+        <button type="button" class="grade-btn" data-grade="9" onclick="seleccionarCalificacion(9)">9</button>
+        <button type="button" class="grade-btn" data-grade="10" onclick="seleccionarCalificacion(10)">10</button>
       </div>
-
       <div class="cam-controls">
-        <button type="button" class="btn btn-purple" onclick="iniciarCamara()">
-          Iniciar camara
-        </button>
-        <button type="button" class="btn btn-red" onclick="detenerCamara()">
-          Detener camara
-        </button>
+        <button type="button" class="btn btn-purple" onclick="iniciarCamara()">Iniciar camara</button>
+        <button type="button" class="btn btn-red" onclick="detenerCamara()">Detener camara</button>
       </div>
     </section>
 
-    <!-- Visor compartido y estado para escaneo -->
-    <section id="bloqueVisorCompartido" class="panel">
+    <!-- Visor y estado -->
+    <section id="bloqueVisor" class="panel">
       <div id="visorMarco" class="scanner-frame">
         <video id="video" playsinline muted class="hidden"></video>
-        <div id="camPlaceholder" class="cam-placeholder">
-          Cámara detenida. Seleccione un grupo y pulse Iniciar camara.
-        </div>
+        <div id="camPlaceholder" class="cam-placeholder">Seleccione un grupo y pulse Iniciar camara.</div>
       </div>
-
-      <div id="estado" class="status-box" role="status" aria-live="polite">
-        Listo para iniciar escaneo.
-      </div>
+      <div id="estado" class="status-box" role="status" aria-live="polite">Listo.</div>
     </section>
 
-    <!-- PESTAÑA 4: GRUPOS -->
+    <!-- PESTAÑA GRUPOS -->
     <section id="pestanaGrupos" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title">Administración de grupos</h2>
-        <span id="contadorGrupos" class="panel-meta">Grupos: 0</span>
-      </div>
-
-      <div>
-        <label for="inputNuevoGrupo" class="field-label">Nombre del nuevo grupo</label>
-        <div class="create-group-row">
-          <input id="inputNuevoGrupo" type="text" placeholder="Ej. 101, 202 Matutino, 3º A" />
-          <button id="btnAnadirGrupo" type="button" class="btn btn-blue" onclick="crearGrupo()">
-            + Anadir
-          </button>
-        </div>
+      <div class="create-group-row">
+        <input id="inputNuevoGrupo" type="text" placeholder="Nombre del nuevo grupo" />
+        <button id="btnAnadirGrupo" type="button" class="btn btn-blue" onclick="crearGrupo()">+ Anadir</button>
       </div>
 
       <div class="cam-controls">
-        <button type="button" class="btn btn-dark" onclick="cargarGrupos()">
-          Actualizar lista
-        </button>
-        <button type="button" class="btn btn-blue" onclick="cambiarPestana('inicio')">
-          Ir a Inicio
-        </button>
+        <button type="button" class="btn btn-dark" onclick="cargarGrupos()">Actualizar</button>
+        <button type="button" class="btn btn-blue" onclick="cambiarPestana('inicio')">Ir a Inicio</button>
       </div>
 
-      <div id="listaGrupos" class="group-list">
+      <div id="listaGestionGrupos" style="display:flex; flex-direction:column; gap:5px;">
         <div class="cam-placeholder">Cargando grupos...</div>
       </div>
 
-      <div id="estadoGrupos" class="status-box" role="status" aria-live="polite">
-        Gestión de grupos lista.
-      </div>
+      <div id="estadoGrupos" class="status-box" role="status" aria-live="polite">Grupos listos.</div>
     </section>
   </div>
 
@@ -607,8 +530,10 @@
     const TOKEN = "Lasmonas12";
     const DEBOUNCE_MS = 1500;
 
-    let pestanaActual = "inicio"; // "inicio" | "asistencia" | "calificar" | "grupos"
-    let modoActual = "asistencia"; // "asistencia" | "calificar"
+    let pestanaActual = "inicio";
+    let modoActual = "asistencia";
+    let grupoSeleccionado = "";
+    let calificacionSeleccionada = null;
     let streamActivo = null;
     let escaneando = false;
     let rafId = null;
@@ -621,79 +546,64 @@
 
     function actualizarReloj() {
       const ahora = new Date();
-      const horaEl = document.getElementById("relojHora");
-      const fechaEl = document.getElementById("relojFecha");
-      const fechaAsisEl = document.getElementById("fechaAsistenciaLabel");
-
       const horaTexto = ahora.toLocaleTimeString("es-MX", {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
         hour12: false
       });
-
       const fechaTexto = ahora.toLocaleDateString("es-MX", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric"
       });
-
-      horaEl.textContent = horaTexto;
-      fechaEl.textContent = fechaTexto;
-      if (fechaAsisEl) fechaAsisEl.textContent = "Fecha: " + fechaTexto;
+      document.getElementById("relojHora").textContent = horaTexto;
+      document.getElementById("relojFecha").textContent = fechaTexto;
+      document.getElementById("fechaAsistenciaLabel").textContent = fechaTexto;
     }
 
     function cambiarPestana(pestana) {
       pestanaActual = pestana;
 
-      document.getElementById("tabInicio").classList.toggle("active", pestana === "inicio");
-      document.getElementById("tabAsistencia").classList.toggle("active", pestana === "asistencia");
-      document.getElementById("tabCalificar").classList.toggle("active", pestana === "calificar");
-      document.getElementById("tabGrupos").classList.toggle("active", pestana === "grupos");
-
-      document.getElementById("pestanaInicio").classList.toggle("hidden", pestana !== "inicio");
-      document.getElementById("pestanaAsistencia").classList.toggle("hidden", pestana !== "asistencia");
-      document.getElementById("pestanaCalificar").classList.toggle("hidden", pestana !== "calificar");
-      document.getElementById("pestanaGrupos").classList.toggle("hidden", pestana !== "grupos");
+      ["inicio", "asistencia", "calificar", "grupos"].forEach(p => {
+        const cap = p.charAt(0).toUpperCase() + p.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("active", p === pestana);
+        document.getElementById("pestana" + cap).classList.toggle("hidden", p !== pestana);
+      });
 
       const esGrupos = pestana === "grupos";
-      document.getElementById("bloqueGrupoCompartido").classList.toggle("hidden", esGrupos);
-      document.getElementById("bloqueVisorCompartido").classList.toggle("hidden", esGrupos);
-
-      const etiquetasPestana = {
-        inicio: "Inicio",
-        asistencia: "Asistencia",
-        calificar: "Calificar",
-        grupos: "Grupos"
-      };
-      document.getElementById("badgePestana").textContent = etiquetasPestana[pestana] || "Inicio";
+      document.getElementById("bloqueGruposHorizontal").classList.toggle("hidden", esGrupos);
+      document.getElementById("bloqueVisor").classList.toggle("hidden", esGrupos);
 
       if (pestana === "calificar") {
-        setModo("calificar");
+        modoActual = "calificar";
+        setEstado(
+          calificacionSeleccionada !== null
+            ? "Calificar con " + calificacionSeleccionada + ". Pulse Iniciar camara."
+            : "Indique actividad y elija calificación (5 a 10).",
+          ""
+        );
       } else if (pestana === "asistencia" || pestana === "inicio") {
-        setModo("asistencia");
+        modoActual = "asistencia";
+        setEstado("Modo Asistencia listo.", "");
       } else if (pestana === "grupos") {
         detenerCamara();
         cargarGrupos();
       }
     }
 
-    function setModo(modo) {
-      modoActual = modo;
-      const esCalificar = modo === "calificar";
-      document.getElementById("badgeModo").textContent = esCalificar ? "Calificar (5-10)" : "Asistencia";
-
-      setEstado(
-        esCalificar
-          ? "Modo Calificar (5-10) listo. Capture actividad y calificación antes de iniciar cámara."
-          : "Modo Asistencia listo para escanear códigos QR.",
-        ""
-      );
+    function seleccionarGrupo(nombre) {
+      grupoSeleccionado = nombre || "";
+      document.getElementById("grupoSeleccionadoTexto").textContent = grupoSeleccionado || "Sin grupo";
+      renderBotonesGruposHorizontal();
     }
 
-    function onGrupoChange() {
-      const grupo = document.getElementById("selGrupo").value;
-      document.getElementById("badgeGrupo").textContent = grupo || "Sin seleccionar";
+    function seleccionarCalificacion(nota) {
+      calificacionSeleccionada = nota;
+      document.getElementById("calificacionActivaTexto").textContent = "Nota: " + nota;
+      document.querySelectorAll("#botonesCalificacion .grade-btn").forEach(btn => {
+        btn.classList.toggle("selected", Number(btn.dataset.grade) === nota);
+      });
     }
 
     function setEstado(mensaje, tipo = "") {
@@ -731,9 +641,7 @@
 
     function vibrarCorto() {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate(110);
-        }
+        if (navigator.vibrate) navigator.vibrate(110);
       } catch (_) {}
     }
 
@@ -765,7 +673,7 @@
         if (v !== undefined && v !== null) url.searchParams.set(k, v);
       });
       const resp = await fetch(url.toString(), { method: "GET" });
-      if (!resp.ok) throw new Error("Error HTTP " + resp.status);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
       return await resp.json();
     }
 
@@ -774,149 +682,137 @@
         token: TOKEN,
         token_secreto: TOKEN
       });
-
       const resp = await fetch(WEB_APP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(body)
       });
-
-      if (!resp.ok) throw new Error("Error HTTP " + resp.status);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
       return await resp.json();
     }
 
     async function cargarGrupos(grupoPreferido = "") {
-      const sel = document.getElementById("selGrupo");
-      const listaEl = document.getElementById("listaGrupos");
-      const contadorEl = document.getElementById("contadorGrupos");
-
+      const contHoriz = document.getElementById("botonesGruposHorizontal");
       try {
         const data = await apiGet({ accion: "grupos" });
-        const grupos = Array.isArray(data)
+        const rawGrupos = Array.isArray(data)
           ? data
           : Array.isArray(data.grupos)
           ? data.grupos
           : [];
 
-        gruposCache = grupos.map(g => (typeof g === "string" ? g : (g.grupo || g.Grupo || "")).trim()).filter(Boolean);
+        gruposCache = rawGrupos
+          .map(g => (typeof g === "string" ? g : (g.grupo || g.Grupo || "")).trim())
+          .filter(Boolean);
 
-        const actualSel = grupoPreferido || sel.value;
-        sel.innerHTML = "";
-
-        if (gruposCache.length === 0) {
-          const opt = document.createElement("option");
-          opt.value = "";
-          opt.textContent = "Sin grupos registrados";
-          sel.appendChild(opt);
-        } else {
-          const defOpt = document.createElement("option");
-          defOpt.value = "";
-          defOpt.textContent = "-- Seleccione un grupo --";
-          sel.appendChild(defOpt);
-
-          gruposCache.forEach(nombreGrupo => {
-            const opt = document.createElement("option");
-            opt.value = nombreGrupo;
-            opt.textContent = nombreGrupo;
-            if (nombreGrupo === actualSel) opt.selected = true;
-            sel.appendChild(opt);
-          });
+        const objetivo = grupoPreferido || grupoSeleccionado;
+        if (objetivo && gruposCache.includes(objetivo)) {
+          grupoSeleccionado = objetivo;
+        } else if (gruposCache.length > 0 && !grupoSeleccionado) {
+          grupoSeleccionado = gruposCache[0];
+        } else if (!gruposCache.includes(grupoSeleccionado)) {
+          grupoSeleccionado = "";
         }
 
-        onGrupoChange();
-        contadorEl.textContent = "Grupos: " + gruposCache.length;
-        renderListaGrupos();
+        document.getElementById("grupoSeleccionadoTexto").textContent = grupoSeleccionado || "Sin grupo";
+        renderBotonesGruposHorizontal();
+        renderListaGestionGrupos();
       } catch (err) {
-        sel.innerHTML = '<option value="">Error al cargar grupos</option>';
-        onGrupoChange();
-        listaEl.innerHTML = '<div class="cam-placeholder">No se pudieron cargar los grupos.</div>';
-        setEstado("Error al obtener grupos: " + err.message, "err");
-        setEstadoGrupos("Error al obtener grupos: " + err.message, "err");
+        contHoriz.innerHTML = '<span class="label-mini">Error al cargar grupos</span>';
+        setEstado("Error al cargar grupos: " + err.message, "err");
+        setEstadoGrupos("Error al cargar grupos: " + err.message, "err");
       }
     }
 
-    function renderListaGrupos() {
-      const listaEl = document.getElementById("listaGrupos");
-      listaEl.innerHTML = "";
+    function renderBotonesGruposHorizontal() {
+      const cont = document.getElementById("botonesGruposHorizontal");
+      cont.innerHTML = "";
 
       if (!gruposCache.length) {
-        listaEl.innerHTML = '<div class="cam-placeholder">No hay grupos registrados. Agregue uno arriba.</div>';
+        cont.innerHTML = '<span class="label-mini">Sin grupos. Agregue uno en Grupos.</span>';
         return;
       }
 
       gruposCache.forEach(nombre => {
-        const item = document.createElement("div");
-        item.className = "group-item";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (nombre === grupoSeleccionado ? " selected" : "");
+        btn.textContent = nombre;
+        btn.onclick = () => seleccionarGrupo(nombre);
+        cont.appendChild(btn);
+      });
+    }
 
-        const title = document.createElement("span");
-        title.className = "group-name";
-        title.textContent = nombre;
+    function renderListaGestionGrupos() {
+      const cont = document.getElementById("listaGestionGrupos");
+      cont.innerHTML = "";
 
-        const actions = document.createElement("div");
-        actions.className = "group-actions";
+      if (!gruposCache.length) {
+        cont.innerHTML = '<div class="cam-placeholder">No hay grupos registrados.</div>';
+        return;
+      }
 
-        const btnRenombrar = document.createElement("button");
-        btnRenombrar.type = "button";
-        btnRenombrar.className = "btn btn-purple btn-sm";
-        btnRenombrar.textContent = "Renombrar";
-        btnRenombrar.onclick = () => renombrarGrupo(nombre);
+      gruposCache.forEach(nombre => {
+        const row = document.createElement("div");
+        row.className = "group-manage-row";
 
-        const btnEliminar = document.createElement("button");
-        btnEliminar.type = "button";
-        btnEliminar.className = "btn btn-red btn-sm";
-        btnEliminar.textContent = "Eliminar";
-        btnEliminar.onclick = () => eliminarGrupo(nombre);
+        const span = document.createElement("span");
+        span.className = "group-manage-name";
+        span.textContent = nombre;
 
-        actions.appendChild(btnRenombrar);
-        actions.appendChild(btnEliminar);
+        const btns = document.createElement("div");
+        btns.className = "group-manage-btns";
 
-        item.appendChild(title);
-        item.appendChild(actions);
-        listaEl.appendChild(item);
+        const bRen = document.createElement("button");
+        bRen.type = "button";
+        bRen.className = "btn btn-purple btn-xs";
+        bRen.textContent = "Renombrar";
+        bRen.onclick = () => renombrarGrupo(nombre);
+
+        const bEli = document.createElement("button");
+        bEli.type = "button";
+        bEli.className = "btn btn-red btn-xs";
+        bEli.textContent = "Eliminar";
+        bEli.onclick = () => eliminarGrupo(nombre);
+
+        btns.appendChild(bRen);
+        btns.appendChild(bEli);
+        row.appendChild(span);
+        row.appendChild(btns);
+        cont.appendChild(row);
       });
     }
 
     async function crearGrupo() {
       const input = document.getElementById("inputNuevoGrupo");
       const nombre = input.value.trim();
-
       if (!nombre) {
-        setEstadoGrupos("Escriba un nombre para el grupo antes de añadir.", "err");
-        input.focus();
+        setEstadoGrupos("Escriba el nombre del grupo.", "err");
         return;
       }
 
-      setEstadoGrupos("Creando grupo '" + nombre + "'...", "");
+      setEstadoGrupos("Creando grupo...", "");
       try {
-        const res = await apiPost({
-          accion: "crear_grupo",
-          grupo: nombre
-        });
-
+        const res = await apiPost({ accion: "crear_grupo", grupo: nombre });
         if (res && res.ok === false) {
-          setEstadoGrupos(res.mensaje || res.error || "No se pudo crear el grupo.", "err");
+          setEstadoGrupos(res.mensaje || res.error || "No se pudo crear.", "err");
           return;
         }
-
         input.value = "";
-        setEstadoGrupos("Grupo '" + nombre + "' creado correctamente.", "ok");
+        setEstadoGrupos("Grupo '" + nombre + "' creado.", "ok");
         await cargarGrupos(nombre);
       } catch (err) {
-        setEstadoGrupos("Error al crear grupo: " + err.message, "err");
+        setEstadoGrupos("Error: " + err.message, "err");
       }
     }
 
     async function renombrarGrupo(nombreActual) {
-      const nuevoNombre = prompt("Nuevo nombre para el grupo '" + nombreActual + "':", nombreActual);
-      if (nuevoNombre === null) return;
+      const nuevo = prompt("Nuevo nombre para '" + nombreActual + "':", nombreActual);
+      if (nuevo === null) return;
+      const limpio = nuevo.trim();
+      if (!limpio || limpio === nombreActual) return;
 
-      const limpio = nuevoNombre.trim();
-      if (!limpio || limpio === nombreActual) {
-        setEstadoGrupos("Renombrado cancelado o sin cambios.", "");
-        return;
-      }
-
-      setEstadoGrupos("Renombrando grupo a '" + limpio + "'...", "");
+      setEstadoGrupos("Renombrando...", "");
       try {
         const res = await apiPost({
           accion: "renombrar_grupo",
@@ -924,58 +820,48 @@
           grupo_actual: nombreActual,
           nuevo_nombre: limpio
         });
-
         if (res && res.ok === false) {
-          setEstadoGrupos(res.mensaje || res.error || "No se pudo renombrar el grupo.", "err");
+          setEstadoGrupos(res.mensaje || res.error || "No se pudo renombrar.", "err");
           return;
         }
-
-        setEstadoGrupos("Grupo renombrado a '" + limpio + "'.", "ok");
+        setEstadoGrupos("Renombrado a '" + limpio + "'.", "ok");
         await cargarGrupos(limpio);
       } catch (err) {
-        setEstadoGrupos("Error al renombrar grupo: " + err.message, "err");
+        setEstadoGrupos("Error: " + err.message, "err");
       }
     }
 
     async function eliminarGrupo(nombreGrupo) {
-      const confirmar = confirm("¿Seguro que desea eliminar el grupo '" + nombreGrupo + "' y sus hojas?");
-      if (!confirmar) return;
-
-      setEstadoGrupos("Eliminando grupo '" + nombreGrupo + "'...", "");
+      if (!confirm("¿Eliminar el grupo '" + nombreGrupo + "' y sus hojas?")) return;
+      setEstadoGrupos("Eliminando...", "");
       try {
-        const res = await apiPost({
-          accion: "eliminar_grupo",
-          grupo: nombreGrupo
-        });
-
+        const res = await apiPost({ accion: "eliminar_grupo", grupo: nombreGrupo });
         if (res && res.ok === false) {
-          setEstadoGrupos(res.mensaje || res.error || "No se pudo eliminar el grupo.", "err");
+          setEstadoGrupos(res.mensaje || res.error || "No se pudo eliminar.", "err");
           return;
         }
-
+        if (grupoSeleccionado === nombreGrupo) grupoSeleccionado = "";
         setEstadoGrupos("Grupo '" + nombreGrupo + "' eliminado.", "ok");
         await cargarGrupos();
       } catch (err) {
-        setEstadoGrupos("Error al eliminar grupo: " + err.message, "err");
+        setEstadoGrupos("Error: " + err.message, "err");
       }
     }
 
     async function iniciarCamara() {
-      const grupo = document.getElementById("selGrupo").value;
-      if (!grupo) {
-        mostrarRetroalimentacion("err", "Seleccione un grupo antes de iniciar la cámara.");
+      if (!grupoSeleccionado) {
+        mostrarRetroalimentacion("err", "Seleccione un grupo primero.");
         return;
       }
 
       if (modoActual === "calificar") {
         const act = document.getElementById("inputActividad").value.trim();
-        const cal = Number(document.getElementById("inputCalificacion").value);
         if (!act) {
-          mostrarRetroalimentacion("err", "Capture el nombre de la actividad antes de escanear.");
+          mostrarRetroalimentacion("err", "Escriba el nombre de la actividad.");
           return;
         }
-        if (Number.isNaN(cal) || cal < 5 || cal > 10) {
-          mostrarRetroalimentacion("err", "La calificación debe estar entre 5 y 10.");
+        if (calificacionSeleccionada === null || calificacionSeleccionada < 5 || calificacionSeleccionada > 10) {
+          mostrarRetroalimentacion("err", "Seleccione una calificación de 5 a 10.");
           return;
         }
       }
@@ -984,7 +870,7 @@
 
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          mostrarRetroalimentacion("err", "Este navegador no soporta acceso a la cámara.");
+          mostrarRetroalimentacion("err", "Cámara no disponible en este navegador.");
           return;
         }
 
@@ -1005,10 +891,10 @@
         document.getElementById("btnIniciarCamara").disabled = true;
         document.getElementById("btnDetenerCamara").disabled = false;
 
-        setEstado("Cámara activa. Apunte hacia un código QR.", "");
+        setEstado("Escaneando QR...", "");
         rafId = requestAnimationFrame(bucleEscaneo);
       } catch (err) {
-        mostrarRetroalimentacion("err", "No se pudo abrir la cámara: " + err.message);
+        mostrarRetroalimentacion("err", "Error de cámara: " + err.message);
       }
     }
 
@@ -1018,9 +904,8 @@
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-
       if (streamActivo) {
-        streamActivo.getTracks().forEach(track => track.stop());
+        streamActivo.getTracks().forEach(t => t.stop());
         streamActivo = null;
       }
 
@@ -1034,7 +919,6 @@
       document.getElementById("btnIniciarCamara").disabled = false;
       document.getElementById("btnDetenerCamara").disabled = true;
       document.getElementById("visorMarco").classList.remove("status-ok", "status-dup", "status-err");
-
       setEstado("Cámara detenida.", "");
     }
 
@@ -1047,13 +931,11 @@
       if (video.readyState === video.HAVE_ENOUGH_DATA && !procesandoLectura) {
         const w = video.videoWidth;
         const h = video.videoHeight;
-
         if (w > 0 && h > 0) {
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext("2d", { willReadFrequently: true });
           ctx.drawImage(video, 0, 0, w, h);
-
           const imageData = ctx.getImageData(0, 0, w, h);
           const code = jsQR(imageData.data, imageData.width, imageData.height, {
             inversionAttempts: "dontInvert"
@@ -1062,10 +944,8 @@
           if (code && code.data) {
             const valorQr = code.data.trim();
             const ahora = Date.now();
-            const esRepetidoRapido =
-              valorQr === ultimoCodigo && (ahora - ultimoTiempoLectura) < DEBOUNCE_MS;
-
-            if (!esRepetidoRapido && valorQr) {
+            const repetido = valorQr === ultimoCodigo && (ahora - ultimoTiempoLectura) < DEBOUNCE_MS;
+            if (!repetido && valorQr) {
               ultimoCodigo = valorQr;
               ultimoTiempoLectura = ahora;
               procesarQrDetectado(valorQr);
@@ -1078,17 +958,15 @@
     }
 
     async function procesarQrDetectado(codigoQr) {
-      const grupo = document.getElementById("selGrupo").value;
-      if (!grupo) {
-        mostrarRetroalimentacion("err", "Seleccione un grupo válido.");
+      if (!grupoSeleccionado) {
+        mostrarRetroalimentacion("err", "Seleccione un grupo.");
         return;
       }
 
       procesandoLectura = true;
-
       try {
-        let payload = {
-          grupo: grupo,
+        const payload = {
+          grupo: grupoSeleccionado,
           codigo: codigoQr,
           qr: codigoQr,
           id: codigoQr
@@ -1097,40 +975,32 @@
         if (modoActual === "asistencia") {
           payload.accion = "asistencia";
           payload.modo = "asistencia";
-          setEstado("Registrando asistencia para QR: " + codigoQr + "...", "");
+          setEstado("Registrando asistencia: " + codigoQr + "...", "");
         } else {
           const actividad = document.getElementById("inputActividad").value.trim();
-          const calificacion = Number(document.getElementById("inputCalificacion").value);
-
-          if (!actividad) {
-            mostrarRetroalimentacion("err", "Falta el nombre de la actividad.");
+          if (!actividad || calificacionSeleccionada === null) {
+            mostrarRetroalimentacion("err", "Falta actividad o calificación.");
             procesandoLectura = false;
             return;
           }
-          if (Number.isNaN(calificacion) || calificacion < 5 || calificacion > 10) {
-            mostrarRetroalimentacion("err", "Calificación fuera de rango (5 a 10).");
-            procesandoLectura = false;
-            return;
-          }
-
           payload.accion = "calificar";
           payload.modo = "calificar";
           payload.actividad = actividad;
-          payload.calificacion = calificacion;
-          setEstado("Guardando calificación (" + calificacion + ") en '" + actividad + "' para " + codigoQr + "...", "");
+          payload.calificacion = calificacionSeleccionada;
+          setEstado("Guardando " + calificacionSeleccionada + " en '" + actividad + "'...", "");
         }
 
         const res = await apiPost(payload);
 
         if (!res || res.ok === false) {
-          mostrarRetroalimentacion("err", (res && (res.mensaje || res.error)) || "No se pudo registrar el código.");
+          mostrarRetroalimentacion("err", (res && (res.mensaje || res.error)) || "Error al registrar.");
         } else if (res.duplicado === true || res.estado === "duplicado" || /ya registrado|duplicad/i.test(String(res.mensaje || ""))) {
-          mostrarRetroalimentacion("dup", res.mensaje || "Ya registrado anteriormente: " + codigoQr);
+          mostrarRetroalimentacion("dup", res.mensaje || "Ya registrado: " + codigoQr);
         } else {
-          mostrarRetroalimentacion("ok", res.mensaje || "Registrado correctamente: " + codigoQr);
+          mostrarRetroalimentacion("ok", res.mensaje || "Registrado: " + codigoQr);
         }
       } catch (err) {
-        mostrarRetroalimentacion("err", "Error de conexión al registrar: " + err.message);
+        mostrarRetroalimentacion("err", "Error de red: " + err.message);
       } finally {
         procesandoLectura = false;
       }
