@@ -141,7 +141,7 @@
       padding: 4px 8px;
       text-align: right;
       flex-shrink: 0;
-      max-width: 185px;
+      max-width: 190px;
     }
 
     .clock-time {
@@ -179,7 +179,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 3 pestañas en una sola fila (sin Inicio) */
+    /* 3 pestañas en una sola fila */
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -685,11 +685,11 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v2",
-      grupoSel: "sivm_grupo_sel_v2",
-      colaOffline: "sivm_offline_queue_v2",
-      actividadHoy: "sivm_actividad_hoy_v2",
-      horario: "sivm_horario_cache_v2"
+      grupos: "sivm_grupos_cache_v3",
+      grupoSel: "sivm_grupo_sel_v3",
+      colaOffline: "sivm_offline_queue_v3",
+      actividadHoy: "sivm_actividad_hoy_v3",
+      horario: "sivm_horario_cache_v3"
     };
 
     let pestanaActual = "asistencia";
@@ -726,7 +726,6 @@
       const raw = String(valor).trim();
       if (!raw) return null;
 
-      // Formato 12h con a.m. / p.m. (ej. "5:00:00 p.m." o "7:00 a.m.")
       const matchAmPm = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?$/i);
       if (matchAmPm) {
         let horas = Number(matchAmPm[1]);
@@ -737,7 +736,6 @@
         return horas * 60 + minutos;
       }
 
-      // Formato 24h (ej. "17:00" o "7:50:00")
       const match24 = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
       if (match24) {
         return Number(match24[1]) * 60 + Number(match24[2]);
@@ -775,9 +773,9 @@
       const rangeEl = document.getElementById("rangoHorarioActual");
       if (!asigEl || !rangeEl) return;
 
-      if (!horarioCache.length) {
-        asigEl.textContent = "Sin horario";
-        rangeEl.textContent = "Hoja _HORARIO";
+      if (!Array.isArray(horarioCache) || horarioCache.length === 0) {
+        asigEl.textContent = "Sin horario (0 filas)";
+        rangeEl.textContent = "Revisar _HORARIO";
         return;
       }
 
@@ -785,9 +783,12 @@
       const diaHoy = obtenerDiaSemanaActualNorm();
       const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
 
-      const delDia = horarioCache.filter(item => normalizarTextoDia(item.dia) === diaHoy);
-      let activa = null;
+      const delDia = horarioCache.filter(item => {
+        const d = normalizarTextoDia(item.dia);
+        return d === diaHoy || d.startsWith(diaHoy.slice(0, 3));
+      });
 
+      let activa = null;
       for (const item of delDia) {
         const ini = convertirHoraAMinutos(item.inicio);
         const fin = convertirHoraAMinutos(item.fin);
@@ -808,12 +809,15 @@
         asigEl.textContent = activa.asignatura + (grupoTxt ? " · " + grupoTxt : "");
         rangeEl.textContent = formatearHoraCorta(activa.inicio) + " - " + formatearHoraCorta(activa.fin);
       } else {
-        asigEl.textContent = "Sin clase activa";
-        rangeEl.textContent = "Fuera de horario";
+        asigEl.textContent = "Sin clase (" + diaHoy + ")";
+        rangeEl.textContent = "Filas hoy: " + delDia.length + " · " + formatearHoraCorta(
+          String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0")
+        );
       }
     }
 
     async function cargarHorario() {
+      const asigEl = document.getElementById("asignaturaActual");
       const cached = leerHorarioCacheLocal();
       if (cached.length > 0) {
         horarioCache = cached;
@@ -821,17 +825,27 @@
       }
 
       try {
-        const data = await apiGet({ accion: "horario" });
+        const url = new URL(WEB_APP_URL);
+        url.searchParams.set("accion", "horario");
+        url.searchParams.set("_t", Date.now());
+        const resp = await fetch(url.toString(), { method: "GET", cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+
         const lista = Array.isArray(data)
           ? data
           : Array.isArray(data && data.horario)
           ? data.horario
           : [];
+
         horarioCache = lista;
         guardarHorarioCacheLocal(lista);
         actualizarHorarioEnEncabezado();
-      } catch (_) {
-        actualizarHorarioEnEncabezado();
+      } catch (err) {
+        if (!horarioCache.length && asigEl) {
+          asigEl.textContent = "Error horario";
+          document.getElementById("rangoHorarioActual").textContent = err.message || "Fetch fallo";
+        }
       }
     }
 
@@ -1160,7 +1174,8 @@
       Object.entries(paramsObj).forEach(([k, v]) => {
         if (v !== undefined && v !== null) url.searchParams.set(k, v);
       });
-      const resp = await fetch(url.toString(), { method: "GET" });
+      url.searchParams.set("_t", Date.now());
+      const resp = await fetch(url.toString(), { method: "GET", cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       return await resp.json();
     }
