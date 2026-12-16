@@ -52,7 +52,7 @@
       gap: 6px;
     }
 
-    /* Encabezado compacto con logotipo SVG, indicador de conexión y caja de horario */
+    /* Encabezado compacto con logotipo SVG, indicador de conexión y horario */
     .top-header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -141,7 +141,7 @@
       padding: 4px 8px;
       text-align: right;
       flex-shrink: 0;
-      max-width: 175px;
+      max-width: 185px;
     }
 
     .clock-time {
@@ -179,23 +179,23 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 4 pestañas en una sola fila */
+    /* 3 pestañas en una sola fila (sin Inicio) */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .tab-btn {
-      min-height: 32px;
+      min-height: 34px;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: var(--surface);
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
-      padding: 3px 6px;
+      padding: 4px 8px;
       transition: background-color 0.12s ease, color 0.12s ease;
     }
 
@@ -356,7 +356,7 @@
       border-radius: 10px;
       border: 3px solid var(--border);
       overflow: hidden;
-      height: 185px;
+      height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -576,15 +576,14 @@
       <div class="clock-box" aria-live="off">
         <span id="relojHora" class="clock-time">--:--:--</span>
         <span id="relojFecha" class="clock-date">--/--/----</span>
-        <span id="asignaturaActual" class="schedule-subject">Sin clase activa</span>
+        <span id="asignaturaActual" class="schedule-subject">Cargando horario...</span>
         <span id="rangoHorarioActual" class="schedule-range">--:-- - --:--</span>
       </div>
     </header>
 
-    <!-- 4 Pestañas -->
+    <!-- 3 Pestañas (Asistencia, Calificar, Grupos) -->
     <nav class="nav-tabs" aria-label="Pestañas">
-      <button id="tabInicio" type="button" class="tab-btn active" onclick="cambiarPestana('inicio')">Inicio</button>
-      <button id="tabAsistencia" type="button" class="tab-btn" onclick="cambiarPestana('asistencia')">Asistencia</button>
+      <button id="tabAsistencia" type="button" class="tab-btn active" onclick="cambiarPestana('asistencia')">Asistencia</button>
       <button id="tabCalificar" type="button" class="tab-btn" onclick="cambiarPestana('calificar')">Calificar</button>
       <button id="tabGrupos" type="button" class="tab-btn" onclick="cambiarPestana('grupos')">Grupos</button>
     </nav>
@@ -600,23 +599,15 @@
       </div>
     </section>
 
-    <!-- PESTAÑA INICIO -->
-    <main id="pestanaInicio" class="panel">
-      <div class="cam-controls">
-        <button id="btnIniciarCamara" type="button" class="btn btn-green" onclick="iniciarCamara()">Iniciar camara</button>
-        <button id="btnDetenerCamara" type="button" class="btn btn-red" onclick="detenerCamara()" disabled>Detener camara</button>
-      </div>
-    </main>
-
     <!-- PESTAÑA ASISTENCIA -->
-    <section id="pestanaAsistencia" class="panel hidden">
+    <section id="pestanaAsistencia" class="panel">
       <div class="row-between">
         <span class="label-mini">Pase de lista (A)</span>
         <span id="fechaAsistenciaLabel" class="tag-activo">--/--/----</span>
       </div>
       <div class="cam-controls">
-        <button type="button" class="btn btn-green" onclick="iniciarCamara()">Iniciar camara</button>
-        <button type="button" class="btn btn-red" onclick="detenerCamara()">Detener camara</button>
+        <button id="btnIniciarCamara" type="button" class="btn btn-green" onclick="iniciarCamara()">Iniciar camara</button>
+        <button id="btnDetenerCamara" type="button" class="btn btn-red" onclick="detenerCamara()" disabled>Detener camara</button>
       </div>
     </section>
 
@@ -675,7 +666,7 @@
 
       <div class="cam-controls">
         <button type="button" class="btn btn-dark" onclick="cargarGrupos()">Actualizar</button>
-        <button type="button" class="btn btn-blue" onclick="cambiarPestana('inicio')">Ir a Inicio</button>
+        <button type="button" class="btn btn-blue" onclick="cambiarPestana('asistencia')">Ir a Asistencia</button>
       </div>
 
       <div id="listaGestionGrupos" style="display:flex; flex-direction:column; gap:5px;">
@@ -694,14 +685,14 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v1",
-      grupoSel: "sivm_grupo_sel_v1",
-      colaOffline: "sivm_offline_queue_v1",
-      actividadHoy: "sivm_actividad_hoy_v1",
-      horario: "sivm_horario_cache_v1"
+      grupos: "sivm_grupos_cache_v2",
+      grupoSel: "sivm_grupo_sel_v2",
+      colaOffline: "sivm_offline_queue_v2",
+      actividadHoy: "sivm_actividad_hoy_v2",
+      horario: "sivm_horario_cache_v2"
     };
 
-    let pestanaActual = "inicio";
+    let pestanaActual = "asistencia";
     let modoActual = "asistencia";
     let grupoSeleccionado = "";
     let calificacionSeleccionada = null;
@@ -730,10 +721,37 @@
       return dias[new Date().getDay()] || "";
     }
 
-    function horaAMinutos(hhmm) {
-      const m = String(hhmm || "").trim().match(/^(\d{1,2}):(\d{2})$/);
-      if (!m) return null;
-      return Number(m[1]) * 60 + Number(m[2]);
+    function convertirHoraAMinutos(valor) {
+      if (valor === null || valor === undefined) return null;
+      const raw = String(valor).trim();
+      if (!raw) return null;
+
+      // Formato 12h con a.m. / p.m. (ej. "5:00:00 p.m." o "7:00 a.m.")
+      const matchAmPm = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?$/i);
+      if (matchAmPm) {
+        let horas = Number(matchAmPm[1]);
+        const minutos = Number(matchAmPm[2]);
+        const periodo = matchAmPm[4].toLowerCase();
+        if (periodo === "p" && horas < 12) horas += 12;
+        if (periodo === "a" && horas === 12) horas = 0;
+        return horas * 60 + minutos;
+      }
+
+      // Formato 24h (ej. "17:00" o "7:50:00")
+      const match24 = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (match24) {
+        return Number(match24[1]) * 60 + Number(match24[2]);
+      }
+
+      return null;
+    }
+
+    function formatearHoraCorta(valor) {
+      const mins = convertirHoraAMinutos(valor);
+      if (mins === null) return String(valor || "").trim();
+      const h = String(Math.floor(mins / 60)).padStart(2, "0");
+      const m = String(mins % 60).padStart(2, "0");
+      return h + ":" + m;
     }
 
     function leerHorarioCacheLocal() {
@@ -770,12 +788,12 @@
       const delDia = horarioCache.filter(item => normalizarTextoDia(item.dia) === diaHoy);
       let activa = null;
 
-      // Priorizar coincidencia exacta con grupo seleccionado y franja activa
       for (const item of delDia) {
-        const ini = horaAMinutos(item.inicio);
-        const fin = horaAMinutos(item.fin);
+        const ini = convertirHoraAMinutos(item.inicio);
+        const fin = convertirHoraAMinutos(item.fin);
         if (ini !== null && fin !== null && minutosActuales >= ini && minutosActuales <= fin) {
-          if (grupoSeleccionado && item.grupo && item.grupo.trim() === grupoSeleccionado) {
+          const grupoItem = String(item.grupo || "").trim();
+          if (grupoSeleccionado && grupoItem === grupoSeleccionado) {
             activa = item;
             break;
           }
@@ -786,8 +804,9 @@
       }
 
       if (activa) {
-        asigEl.textContent = activa.asignatura + (activa.grupo ? " · " + activa.grupo : "");
-        rangeEl.textContent = activa.inicio + " - " + activa.fin;
+        const grupoTxt = String(activa.grupo || "").trim();
+        asigEl.textContent = activa.asignatura + (grupoTxt ? " · " + grupoTxt : "");
+        rangeEl.textContent = formatearHoraCorta(activa.inicio) + " - " + formatearHoraCorta(activa.fin);
       } else {
         asigEl.textContent = "Sin clase activa";
         rangeEl.textContent = "Fuera de horario";
@@ -812,9 +831,7 @@
         guardarHorarioCacheLocal(lista);
         actualizarHorarioEnEncabezado();
       } catch (_) {
-        if (!horarioCache.length) {
-          actualizarHorarioEnEncabezado();
-        }
+        actualizarHorarioEnEncabezado();
       }
     }
 
@@ -1031,7 +1048,7 @@
     function cambiarPestana(pestana) {
       pestanaActual = pestana;
 
-      ["inicio", "asistencia", "calificar", "grupos"].forEach(p => {
+      ["asistencia", "calificar", "grupos"].forEach(p => {
         const cap = p.charAt(0).toUpperCase() + p.slice(1);
         document.getElementById("tab" + cap).classList.toggle("active", p === pestana);
         document.getElementById("pestana" + cap).classList.toggle("hidden", p !== pestana);
@@ -1049,10 +1066,10 @@
             : "Indique actividad y elija calificación (5 a 10).",
           ""
         );
-      } else if (pestana === "asistencia" || pestana === "inicio") {
+      } else if (pestana === "asistencia") {
         modoActual = "asistencia";
         setEstado("Modo Asistencia listo.", "");
-      } else if (pestana === "grupos") {
+      } else if (esGrupos) {
         detenerCamara();
         cargarGrupos();
         cargarHorario();
