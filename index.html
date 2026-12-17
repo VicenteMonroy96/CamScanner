@@ -52,7 +52,6 @@
       gap: 6px;
     }
 
-    /* Encabezado compacto con logotipo SVG, indicador de conexión y horario */
     .top-header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -179,7 +178,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 3 pestañas en una sola fila */
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -206,7 +204,6 @@
       font-weight: 600;
     }
 
-    /* Panel compacto */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -236,7 +233,6 @@
       color: #93c5fd;
     }
 
-    /* Grupos en botones pequeños horizontales */
     .chips-horizontal {
       display: flex;
       flex-wrap: wrap;
@@ -264,7 +260,6 @@
       font-weight: 600;
     }
 
-    /* Calificaciones 5 a 10 en botones pequeños horizontales */
     .grades-horizontal {
       display: flex;
       flex-wrap: nowrap;
@@ -349,7 +344,6 @@
       color: var(--text);
     }
 
-    /* Visor compacto para caber sin scroll */
     .scanner-frame {
       position: relative;
       background: #03060d;
@@ -361,6 +355,18 @@
       align-items: center;
       justify-content: center;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Cuadrado azul de guía para centrar el código QR */
+    .scanner-frame.scanning::after {
+      content: "";
+      position: absolute;
+      width: 122px;
+      height: 122px;
+      border: 2.5px solid #38bdf8;
+      border-radius: 12px;
+      box-shadow: 0 0 0 999px rgba(3, 6, 13, 0.34);
+      pointer-events: none;
     }
 
     .scanner-frame.status-ok {
@@ -393,7 +399,6 @@
       font-size: 0.78rem;
     }
 
-    /* Estado compacto */
     .status-box {
       background: var(--dark);
       border: 1px solid var(--border);
@@ -425,7 +430,6 @@
       color: #ffffff;
     }
 
-    /* Resumen compacto del día + últimos 3 registros + botón sync offline */
     .activity-card {
       background: var(--dark);
       border: 1px solid var(--border);
@@ -506,7 +510,6 @@
       color: var(--muted);
     }
 
-    /* Pestaña Grupos */
     .create-group-row {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -553,7 +556,6 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- Encabezado compacto con logotipo SVG, indicador de conexión y horario -->
     <header class="top-header">
       <div class="brand-left">
         <svg class="logo-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -581,14 +583,12 @@
       </div>
     </header>
 
-    <!-- 3 Pestañas (Asistencia, Calificar, Grupos) -->
     <nav class="nav-tabs" aria-label="Pestañas">
       <button id="tabAsistencia" type="button" class="tab-btn active" onclick="cambiarPestana('asistencia')">Asistencia</button>
       <button id="tabCalificar" type="button" class="tab-btn" onclick="cambiarPestana('calificar')">Calificar</button>
       <button id="tabGrupos" type="button" class="tab-btn" onclick="cambiarPestana('grupos')">Grupos</button>
     </nav>
 
-    <!-- Selector horizontal de grupos -->
     <section id="bloqueGruposHorizontal" class="panel">
       <div class="row-between">
         <span class="label-mini">Grupos</span>
@@ -599,7 +599,6 @@
       </div>
     </section>
 
-    <!-- PESTAÑA ASISTENCIA -->
     <section id="pestanaAsistencia" class="panel">
       <div class="row-between">
         <span class="label-mini">Pase de lista (A)</span>
@@ -611,7 +610,6 @@
       </div>
     </section>
 
-    <!-- PESTAÑA CALIFICAR -->
     <section id="pestanaCalificar" class="panel hidden">
       <input id="inputActividad" type="text" placeholder="Actividad (ej. Práctica 1, Examen)" />
       <div class="row-between">
@@ -632,7 +630,6 @@
       </div>
     </section>
 
-    <!-- Visor, estado y actividad reciente -->
     <section id="bloqueVisor" class="panel">
       <div id="visorMarco" class="scanner-frame">
         <video id="video" playsinline muted class="hidden"></video>
@@ -657,7 +654,6 @@
       </div>
     </section>
 
-    <!-- PESTAÑA GRUPOS -->
     <section id="pestanaGrupos" class="panel hidden">
       <div class="create-group-row">
         <input id="inputNuevoGrupo" type="text" placeholder="Nombre del nuevo grupo" />
@@ -685,11 +681,11 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v4",
-      grupoSel: "sivm_grupo_sel_v4",
-      colaOffline: "sivm_offline_queue_v4",
-      actividadHoy: "sivm_actividad_hoy_v4",
-      horario: "sivm_horario_cache_v4"
+      grupos: "sivm_grupos_cache_v5",
+      grupoSel: "sivm_grupo_sel_v5",
+      colaOffline: "sivm_offline_queue_v5",
+      actividadHoy: "sivm_actividad_hoy_v5",
+      horario: "sivm_horario_cache_v5"
     };
 
     let pestanaActual = "asistencia";
@@ -826,11 +822,7 @@
       }
 
       try {
-        const url = WEB_APP_URL + "?accion=horario&_t=" + Date.now();
-        const resp = await fetch(url, { method: "GET", cache: "no-store", redirect: "follow" });
-        const texto = await resp.text();
-        const data = JSON.parse(texto);
-
+        const data = await apiGet({ accion: "horario" });
         const lista = Array.isArray(data)
           ? data
           : Array.isArray(data && data.horario)
@@ -841,7 +833,7 @@
         guardarHorarioCacheLocal(lista);
         actualizarHorarioEnEncabezado();
       } catch (err) {
-        if (asigEl && rangeEl) {
+        if (asigEl && rangeEl && !horarioCache.length) {
           asigEl.textContent = "Sin horario";
           rangeEl.textContent = String(err && err.message ? err.message : err).slice(0, 24);
         }
@@ -856,7 +848,7 @@
       return y + "-" + m + "-" + day;
     }
 
-    function actualizarIndicadorConexion(forzarOffline = null) {
+    function actualizarIndicadorConexion(forzarOffline) {
       const online = forzarOffline === true ? false : navigator.onLine;
       const badge = document.getElementById("netBadge");
       const text = document.getElementById("netText");
@@ -917,7 +909,7 @@
       return { fecha: hoy, total: 0, ultimos: [] };
     }
 
-    function registrarActividadHoy(textoRegistro, pendienteOffline = false) {
+    function registrarActividadHoy(textoRegistro, pendienteOffline) {
       const estado = leerActividadHoy();
       const hora = new Date().toLocaleTimeString("es-MX", {
         hour: "2-digit",
@@ -950,8 +942,7 @@
 
       listaEl.innerHTML = "";
       if (!estado.ultimos.length) {
-        listaEl.innerHTML =
-          '<div class="recent-item"><span class="recent-main">Sin registros hoy</span><span class="recent-time">--:--</span></div>';
+        listaEl.innerHTML = '<div class="recent-item"><span class="recent-main">Sin registros hoy</span><span class="recent-time">--:--</span></div>';
         return;
       }
 
@@ -1005,9 +996,7 @@
       const total = leerColaOffline().length;
       if (total > 0) {
         btn.classList.remove("hidden");
-        btn.textContent = sincronizandoCola
-          ? "Sincronizando..."
-          : "Sincronizar (" + total + ")";
+        btn.textContent = sincronizandoCola ? "Sincronizando..." : "Sincronizar (" + total + ")";
         btn.disabled = sincronizandoCola;
       } else {
         btn.classList.add("hidden");
@@ -1107,13 +1096,13 @@
       });
     }
 
-    function setEstado(mensaje, tipo = "") {
+    function setEstado(mensaje, tipo) {
       const el = document.getElementById("estado");
       el.textContent = mensaje;
       el.className = "status-box" + (tipo ? " " + tipo : "");
     }
 
-    function setEstadoGrupos(mensaje, tipo = "") {
+    function setEstadoGrupos(mensaje, tipo) {
       const el = document.getElementById("estadoGrupos");
       el.textContent = mensaje;
       el.className = "status-box" + (tipo ? " " + tipo : "");
@@ -1194,7 +1183,7 @@
       return JSON.parse(texto);
     }
 
-    function aplicarListaGruposEnUI(lista, grupoPreferido = "") {
+    function aplicarListaGruposEnUI(lista, grupoPreferido) {
       gruposCache = lista;
       const guardado = (() => {
         try {
@@ -1219,7 +1208,7 @@
       actualizarHorarioEnEncabezado();
     }
 
-    async function cargarGrupos(grupoPreferido = "") {
+    async function cargarGrupos(grupoPreferido) {
       const enCache = leerGruposCacheLocal();
       if (enCache.length > 0) {
         aplicarListaGruposEnUI(enCache, grupoPreferido);
@@ -1230,7 +1219,7 @@
         const data = await apiGet({ accion: "grupos" });
         const rawGrupos = Array.isArray(data)
           ? data
-          : Array.isArray(data.grupos)
+          : Array.isArray(data && data.grupos)
           ? data.grupos
           : [];
 
@@ -1368,3 +1357,212 @@
           return;
         }
         if (grupoSeleccionado === nombreGrupo) grupoSeleccionado = "";
+        setEstadoGrupos("Grupo '" + nombreGrupo + "' eliminado.", "ok");
+        await cargarGrupos();
+      } catch (err) {
+        setEstadoGrupos("Error: " + err.message, "err");
+      }
+    }
+
+    async function iniciarCamara() {
+      if (!grupoSeleccionado) {
+        mostrarRetroalimentacion("err", "Seleccione un grupo primero.");
+        return;
+      }
+
+      if (modoActual === "calificar") {
+        const act = document.getElementById("inputActividad").value.trim();
+        if (!act) {
+          mostrarRetroalimentacion("err", "Escriba el nombre de la actividad.");
+          return;
+        }
+        if (calificacionSeleccionada === null || calificacionSeleccionada < 5 || calificacionSeleccionada > 10) {
+          mostrarRetroalimentacion("err", "Seleccione una calificación de 5 a 10.");
+          return;
+        }
+      }
+
+      if (escaneando) return;
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          mostrarRetroalimentacion("err", "Cámara no disponible en este navegador.");
+          return;
+        }
+
+        streamActivo = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+
+        const video = document.getElementById("video");
+        const placeholder = document.getElementById("camPlaceholder");
+        const marco = document.getElementById("visorMarco");
+        video.srcObject = streamActivo;
+        video.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+        marco.classList.add("scanning");
+
+        await video.play();
+
+        escaneando = true;
+        document.getElementById("btnIniciarCamara").disabled = true;
+        document.getElementById("btnDetenerCamara").disabled = false;
+
+        setEstado("Escaneando QR...", "");
+        rafId = requestAnimationFrame(bucleEscaneo);
+      } catch (err) {
+        mostrarRetroalimentacion("err", "Error de cámara: " + err.message);
+      }
+    }
+
+    function detenerCamara() {
+      escaneando = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (streamActivo) {
+        streamActivo.getTracks().forEach(t => t.stop());
+        streamActivo = null;
+      }
+
+      const video = document.getElementById("video");
+      const placeholder = document.getElementById("camPlaceholder");
+      const marco = document.getElementById("visorMarco");
+      video.pause();
+      video.srcObject = null;
+      video.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      marco.classList.remove("scanning", "status-ok", "status-dup", "status-err");
+
+      document.getElementById("btnIniciarCamara").disabled = false;
+      document.getElementById("btnDetenerCamara").disabled = true;
+      setEstado("Cámara detenida.", "");
+    }
+
+    function bucleEscaneo() {
+      if (!escaneando) return;
+
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvasOculto");
+
+      if (video.readyState === video.HAVE_ENOUGH_DATA && !procesandoLectura) {
+        const w = video.videoWidth;
+        const h = video.videoHeight;
+        if (w > 0 && h > 0) {
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(video, 0, 0, w, h);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: "dontInvert"
+          });
+
+          if (code && code.data) {
+            const valorQr = code.data.trim();
+            const ahora = Date.now();
+            const repetido = valorQr === ultimoCodigo && (ahora - ultimoTiempoLectura) < DEBOUNCE_MS;
+            if (!repetido && valorQr) {
+              ultimoCodigo = valorQr;
+              ultimoTiempoLectura = ahora;
+              procesarQrDetectado(valorQr);
+            }
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(bucleEscaneo);
+    }
+
+    async function procesarQrDetectado(codigoQr) {
+      if (!grupoSeleccionado) {
+        mostrarRetroalimentacion("err", "Seleccione un grupo.");
+        return;
+      }
+
+      procesandoLectura = true;
+      const payload = {
+        grupo: grupoSeleccionado,
+        codigo: codigoQr,
+        qr: codigoQr,
+        id: codigoQr
+      };
+
+      let etiquetaResumen = "";
+
+      if (modoActual === "asistencia") {
+        payload.accion = "asistencia";
+        payload.modo = "asistencia";
+        etiquetaResumen = "[" + grupoSeleccionado + "] Asistencia · " + codigoQr;
+        setEstado("Registrando asistencia: " + codigoQr + "...", "");
+      } else {
+        const actividad = document.getElementById("inputActividad").value.trim();
+        if (!actividad || calificacionSeleccionada === null) {
+          mostrarRetroalimentacion("err", "Falta actividad o calificación.");
+          procesandoLectura = false;
+          return;
+        }
+        payload.accion = "calificar";
+        payload.modo = "calificar";
+        payload.actividad = actividad;
+        payload.calificacion = calificacionSeleccionada;
+        etiquetaResumen = "[" + grupoSeleccionado + "] " + actividad + " (" + calificacionSeleccionada + ") · " + codigoQr;
+        setEstado("Guardando " + calificacionSeleccionada + " en '" + actividad + "'...", "");
+      }
+
+      if (!navigator.onLine) {
+        encolarRegistroOffline(payload);
+        registrarActividadHoy(etiquetaResumen, true);
+        actualizarIndicadorConexion(true);
+        mostrarRetroalimentacion("ok", "Guardado sin conexión en cola: " + codigoQr);
+        procesandoLectura = false;
+        return;
+      }
+
+      try {
+        const res = await apiPost(payload);
+        actualizarIndicadorConexion(false);
+
+        if (!res || res.ok === false) {
+          mostrarRetroalimentacion("err", (res && (res.mensaje || res.error)) || "Error al registrar.");
+        } else if (res.duplicado === true || res.estado === "duplicado" || /ya registrado|duplicad/i.test(String(res.mensaje || ""))) {
+          mostrarRetroalimentacion("dup", res.mensaje || "Ya registrado: " + codigoQr);
+        } else {
+          registrarActividadHoy(etiquetaResumen, false);
+          mostrarRetroalimentacion("ok", res.mensaje || "Registrado: " + codigoQr);
+        }
+      } catch (_) {
+        encolarRegistroOffline(payload);
+        registrarActividadHoy(etiquetaResumen, true);
+        actualizarIndicadorConexion(true);
+        mostrarRetroalimentacion("ok", "Sin red: guardado en cola local (" + codigoQr + ")");
+      } finally {
+        procesandoLectura = false;
+      }
+    }
+
+    window.addEventListener("online", () => {
+      actualizarIndicadorConexion(false);
+      sincronizarColaOffline();
+      cargarHorario();
+    });
+
+    window.addEventListener("offline", () => {
+      actualizarIndicadorConexion(true);
+    });
+
+    actualizarReloj();
+    setInterval(actualizarReloj, 1000);
+    actualizarIndicadorConexion();
+    renderActividadHoy();
+    actualizarBotonColaOffline();
+    cargarGrupos();
+    cargarHorario();
+    if (navigator.onLine && leerColaOffline().length > 0) {
+      sincronizarColaOffline();
+    }
+  </script>
+</body>
+</html>
