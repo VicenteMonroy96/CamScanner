@@ -357,7 +357,6 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    /* Cuadrado azul de guía para centrar el código QR */
     .scanner-frame.scanning::after {
       content: "";
       position: absolute;
@@ -681,11 +680,11 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v6",
-      grupoSel: "sivm_grupo_sel_v6",
-      colaOffline: "sivm_offline_queue_v6",
-      actividadHoy: "sivm_actividad_hoy_v6",
-      horario: "sivm_horario_cache_v6"
+      grupos: "sivm_grupos_cache_v7",
+      grupoSel: "sivm_grupo_sel_v7",
+      colaOffline: "sivm_offline_queue_v7",
+      actividadHoy: "sivm_actividad_hoy_v7",
+      horario: "sivm_horario_cache_v7"
     };
 
     let pestanaActual = "asistencia";
@@ -703,6 +702,18 @@
     let horarioCache = [];
     let feedbackTimer = null;
     let audioCtx = null;
+
+    function formatearNombreGrupo(valor) {
+      if (valor === null || valor === undefined) return "";
+      if (valor instanceof Date && !isNaN(valor.getTime())) {
+        return "";
+      }
+      const str = String(valor).trim();
+      if (!str || /GMT[+-]\d{4}|hora estándar/i.test(str)) {
+        return "";
+      }
+      return str;
+    }
 
     function normalizarTextoDia(str) {
       return String(str || "")
@@ -1079,7 +1090,7 @@
     }
 
     function seleccionarGrupo(nombre) {
-      grupoSeleccionado = nombre || "";
+      grupoSeleccionado = formatearNombreGrupo(nombre);
       try {
         localStorage.setItem(STORAGE_KEYS.grupoSel, grupoSeleccionado);
       } catch (_) {}
@@ -1184,16 +1195,17 @@
     }
 
     function aplicarListaGruposEnUI(lista, grupoPreferido) {
-      gruposCache = lista;
+      gruposCache = lista.map(formatearNombreGrupo).filter(Boolean);
       const guardado = (() => {
         try {
-          return localStorage.getItem(STORAGE_KEYS.grupoSel) || "";
+          return formatearNombreGrupo(localStorage.getItem(STORAGE_KEYS.grupoSel) || "");
         } catch (_) {
           return "";
         }
       })();
 
-      const objetivo = grupoPreferido || grupoSeleccionado || guardado;
+      const prefLimpio = formatearNombreGrupo(grupoPreferido || "");
+      const objetivo = prefLimpio || grupoSeleccionado || guardado;
       if (objetivo && gruposCache.includes(objetivo)) {
         grupoSeleccionado = objetivo;
       } else if (gruposCache.length > 0) {
@@ -1209,7 +1221,7 @@
     }
 
     async function cargarGrupos(grupoPreferido) {
-      const enCache = leerGruposCacheLocal();
+      const enCache = leerGruposCacheLocal().map(formatearNombreGrupo).filter(Boolean);
       if (enCache.length > 0) {
         aplicarListaGruposEnUI(enCache, grupoPreferido);
       }
@@ -1224,7 +1236,7 @@
           : [];
 
         const frescos = rawGrupos
-          .map(g => (typeof g === "string" ? g : (g.grupo || g.Grupo || "")).trim())
+          .map(g => formatearNombreGrupo(typeof g === "string" ? g : (g.grupo || g.Grupo || "")))
           .filter(Boolean);
 
         guardarGruposCacheLocal(frescos);
