@@ -680,11 +680,11 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v7",
-      grupoSel: "sivm_grupo_sel_v7",
-      colaOffline: "sivm_offline_queue_v7",
-      actividadHoy: "sivm_actividad_hoy_v7",
-      horario: "sivm_horario_cache_v7"
+      grupos: "sivm_grupos_cache_v8",
+      grupoSel: "sivm_grupo_sel_v8",
+      colaOffline: "sivm_offline_queue_v8",
+      actividadHoy: "sivm_actividad_hoy_v8",
+      horario: "sivm_horario_cache_v8"
     };
 
     let pestanaActual = "asistencia";
@@ -706,13 +706,12 @@
     function formatearNombreGrupo(valor) {
       if (valor === null || valor === undefined) return "";
       if (valor instanceof Date && !isNaN(valor.getTime())) {
-        return "";
+        const y = valor.getFullYear();
+        const m = valor.getMonth() + 1;
+        const d = valor.getDate();
+        return m + "-" + d;
       }
-      const str = String(valor).trim();
-      if (!str || /GMT[+-]\d{4}|hora estándar/i.test(str)) {
-        return "";
-      }
-      return str;
+      return String(valor).trim();
     }
 
     function normalizarTextoDia(str) {
@@ -1322,15 +1321,15 @@
       setEstadoGrupos("Creando grupo...", "");
       try {
         const res = await apiPost({ accion: "crear_grupo", grupo: nombre });
-        if (res && res.ok === false) {
-          setEstadoGrupos(res.mensaje || res.error || "No se pudo crear.", "err");
+        if (!res || res.ok === false) {
+          setEstadoGrupos((res && (res.mensaje || res.error)) || "No se pudo crear el grupo.", "err");
           return;
         }
         input.value = "";
-        setEstadoGrupos("Grupo '" + nombre + "' creado.", "ok");
+        setEstadoGrupos(res.mensaje || ("Grupo '" + nombre + "' creado."), "ok");
         await cargarGrupos(nombre);
       } catch (err) {
-        setEstadoGrupos("Error: " + err.message, "err");
+        setEstadoGrupos("Error al crear grupo: " + (err && err.message ? err.message : String(err)), "err");
       }
     }
 
@@ -1348,14 +1347,14 @@
           grupo_actual: nombreActual,
           nuevo_nombre: limpio
         });
-        if (res && res.ok === false) {
-          setEstadoGrupos(res.mensaje || res.error || "No se pudo renombrar.", "err");
+        if (!res || res.ok === false) {
+          setEstadoGrupos((res && (res.mensaje || res.error)) || "No se pudo renombrar.", "err");
           return;
         }
-        setEstadoGrupos("Renombrado a '" + limpio + "'.", "ok");
+        setEstadoGrupos(res.mensaje || ("Renombrado a '" + limpio + "'."), "ok");
         await cargarGrupos(limpio);
       } catch (err) {
-        setEstadoGrupos("Error: " + err.message, "err");
+        setEstadoGrupos("Error al renombrar: " + (err && err.message ? err.message : String(err)), "err");
       }
     }
 
@@ -1364,15 +1363,15 @@
       setEstadoGrupos("Eliminando...", "");
       try {
         const res = await apiPost({ accion: "eliminar_grupo", grupo: nombreGrupo });
-        if (res && res.ok === false) {
-          setEstadoGrupos(res.mensaje || res.error || "No se pudo eliminar.", "err");
+        if (!res || res.ok === false) {
+          setEstadoGrupos((res && (res.mensaje || res.error)) || "No se pudo eliminar.", "err");
           return;
         }
         if (grupoSeleccionado === nombreGrupo) grupoSeleccionado = "";
-        setEstadoGrupos("Grupo '" + nombreGrupo + "' eliminado.", "ok");
+        setEstadoGrupos(res.mensaje || ("Grupo '" + nombreGrupo + "' eliminado."), "ok");
         await cargarGrupos();
       } catch (err) {
-        setEstadoGrupos("Error: " + err.message, "err");
+        setEstadoGrupos("Error al eliminar: " + (err && err.message ? err.message : String(err)), "err");
       }
     }
 
