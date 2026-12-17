@@ -680,11 +680,11 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v8",
-      grupoSel: "sivm_grupo_sel_v8",
-      colaOffline: "sivm_offline_queue_v8",
-      actividadHoy: "sivm_actividad_hoy_v8",
-      horario: "sivm_horario_cache_v8"
+      grupos: "sivm_grupos_cache_v9",
+      grupoSel: "sivm_grupo_sel_v9",
+      colaOffline: "sivm_offline_queue_v9",
+      actividadHoy: "sivm_actividad_hoy_v9",
+      horario: "sivm_horario_cache_v9"
     };
 
     let pestanaActual = "asistencia";
@@ -706,12 +706,26 @@
     function formatearNombreGrupo(valor) {
       if (valor === null || valor === undefined) return "";
       if (valor instanceof Date && !isNaN(valor.getTime())) {
-        const y = valor.getFullYear();
-        const m = valor.getMonth() + 1;
-        const d = valor.getDate();
-        return m + "-" + d;
+        return (valor.getMonth() + 1) + "-" + valor.getDate();
       }
-      return String(valor).trim();
+      const str = String(valor).trim();
+      if (!str) return "";
+
+      // Si Sheets serializó un grupo como '1-1' en texto de fecha tipo "Thu Jan 01 2026..."
+      const meses = {
+        jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+        jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+      };
+      const matchFechaStr = str.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+\d{4}/);
+      if (matchFechaStr) {
+        const mesNum = meses[matchFechaStr[1].toLowerCase()];
+        const diaNum = Number(matchFechaStr[2]);
+        if (mesNum && diaNum) {
+          return mesNum + "-" + diaNum;
+        }
+      }
+
+      return str;
     }
 
     function normalizarTextoDia(str) {
