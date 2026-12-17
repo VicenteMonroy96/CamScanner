@@ -564,7 +564,7 @@
           <line x1="8" y1="20" x2="32" y2="20" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
         </svg>
         <div style="min-width:0;">
-          <h1 class="brand-title">CamScanner</h1>
+          <h1 class="brand-title">Scanner ing Vicente Monroy</h1>
           <div class="brand-sub-row">
             <p class="brand-sub">Control QR</p>
             <span id="netBadge" class="net-pill">
@@ -680,11 +680,12 @@
     const DEBOUNCE_MS = 1500;
 
     const STORAGE_KEYS = {
-      grupos: "sivm_grupos_cache_v11",
-      grupoSel: "sivm_grupo_sel_v11",
-      colaOffline: "sivm_offline_queue_v11",
-      actividadHoy: "sivm_actividad_hoy_v11",
-      horario: "sivm_horario_cache_v11"
+      grupos: "sivm_grupos_cache_v12",
+      grupoSel: "sivm_grupo_sel_v12",
+      colaOffline: "sivm_offline_queue_v12",
+      actividadHoy: "sivm_actividad_hoy_v12",
+      horario: "sivm_horario_cache_v12",
+      alumnosPorGrupo: "sivm_alumnos_grupo_v12"
     };
 
     let pestanaActual = "asistencia";
@@ -700,6 +701,7 @@
     let ultimoTiempoLectura = 0;
     let gruposCache = [];
     let horarioCache = [];
+    let mapaAlumnosActual = {};
     let feedbackTimer = null;
     let audioCtx = null;
 
@@ -725,6 +727,100 @@
       }
 
       return str;
+    }
+
+    function parsearCodigoQrLocal(codigoRaw) {
+      const limpio = String(codigoRaw || "").trim();
+      if (!limpio) return { id: "", nombre: "" };
+      if (limpio.indexOf("|") !== -1) {
+        const partes = limpio.split("|");
+        return {
+          id: String(partes[0] || "").trim(),
+          nombre: String(partes.slice(1).join("|") || "").trim()
+        };
+      }
+      return { id: limpio, nombre: "" };
+    }
+
+    function leerMapaAlumnosCache(grupo) {
+      const clave = formatearNombreGrupo(grupo);
+      if (!clave) return {};
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.alumnosPorGrupo);
+        const all = raw ? JSON.parse(raw) : {};
+        return all && typeof all[clave] === "object" && all[clave] !== null ? all[clave] : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function guardarMapaAlumnosCache(grupo, mapa) {
+      const clave = formatearNombreGrupo(grupo);
+      if (!clave) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.alumnosPorGrupo);
+        const all = raw && typeof JSON.parse(raw) === "object" ? JSON.parse(raw) : {};
+        all[clave] = mapa;
+        localStorage.setItem(STORAGE_KEYS.alumnosPorGrupo, JSON.stringify(all));
+      } catch (_) {}
+    }
+
+    function obtenerNombreAlumnoLocal(id, nombreExtra) {
+      const limpioId = String(id || "").trim();
+      const extra = String(nombreExtra || "").trim();
+      if (extra) return extra;
+      if (limpioId && mapaAlumnosActual[limpioId]) {
+        return String(mapaAlumnosActual[limpioId]).trim();
+      }
+      const cacheGrupo = leerMapaAlumnosCache(grupoSeleccionado);
+      if (limpioId && cacheGrupo[limpioId]) {
+        return String(cacheGrupo[limpioId]).trim();
+      }
+      return "";
+    }
+
+    function formatearEtiquetaAlumno(id, nombre) {
+      const limpioId = String(id || "").trim();
+      const limpioNombre = String(nombre || "").trim();
+      if (limpioNombre && limpioId) return limpioNombre + " · " + limpioId;
+      return limpioNombre || limpioId;
+    }
+
+    async function cargarAlumnosGrupo(grupo) {
+      const clave = formatearNombreGrupo(grupo);
+      if (!clave) {
+        mapaAlumnosActual = {};
+        return;
+      }
+
+      const cached = leerMapaAlumnosCache(clave);
+      if (clave === grupoSeleccionado) {
+        mapaAlumnosActual = Object.assign({}, cached);
+      }
+
+      try {
+        const data = await apiGet({ accion: "alumnos", grupo: clave });
+        const lista = Array.isArray(data)
+          ? data
+          : Array.isArray(data && data.alumnos)
+          ? data.alumnos
+          : [];
+
+        const nuevoMapa = Object.assign({}, cached);
+        lista.forEach(item => {
+          if (!item) return;
+          const id = String(item.id || item.ID || item.matricula || "").trim();
+          const nombre = String(item.nombre || item.Nombre || "").trim();
+          if (id && nombre) {
+            nuevoMapa[id] = nombre;
+          }
+        });
+
+        guardarMapaAlumnosCache(clave, nuevoMapa);
+        if (clave === grupoSeleccionado) {
+          mapaAlumnosActual = nuevoMapa;
+        }
+      } catch (_) {}
     }
 
     function normalizarTextoDia(str) {
@@ -1107,8 +1203,10 @@
         localStorage.setItem(STORAGE_KEYS.grupoSel, grupoSeleccionado);
       } catch (_) {}
       document.getElementById("grupoSeleccionadoTexto").textContent = grupoSeleccionado || "Sin grupo";
+      mapaAlumnosActual = leerMapaAlumnosCache(grupoSeleccionado);
       renderBotonesGruposHorizontal();
       actualizarHorarioEnEncabezado();
+      cargarAlumnosGrupo(grupoSeleccionado);
     }
 
     function seleccionarCalificacion(nota) {
@@ -1235,9 +1333,13 @@
       } catch (_) {}
 
       document.getElementById("grupoSeleccionadoTexto").textContent = grupoSeleccionado || "Sin grupo";
+      mapaAlumnosActual = leerMapaAlumnosCache(grupoSeleccionado);
       renderBotonesGruposHorizontal();
       renderListaGestionGrupos();
       actualizarHorarioEnEncabezado();
+      if (grupoSeleccionado) {
+        cargarAlumnosGrupo(grupoSeleccionado);
+      }
     }
 
     async function cargarGrupos(grupoPreferido) {
@@ -1521,11 +1623,17 @@
       }
 
       procesandoLectura = true;
+      const parsed = parsearCodigoQrLocal(codigoQr);
+      const idAlumno = parsed.id;
+      let nombreAlumno = obtenerNombreAlumnoLocal(idAlumno, parsed.nombre);
+      let etiquetaAlumno = formatearEtiquetaAlumno(idAlumno, nombreAlumno);
+
       const payload = {
         grupo: grupoSeleccionado,
-        codigo: codigoQr,
-        qr: codigoQr,
-        id: codigoQr
+        codigo: idAlumno,
+        qr: idAlumno,
+        id: idAlumno,
+        nombre: nombreAlumno
       };
 
       let etiquetaResumen = "";
@@ -1533,8 +1641,8 @@
       if (modoActual === "asistencia") {
         payload.accion = "asistencia";
         payload.modo = "asistencia";
-        etiquetaResumen = "[" + grupoSeleccionado + "] Asistencia · " + codigoQr;
-        setEstado("Registrando asistencia: " + codigoQr + "...", "");
+        etiquetaResumen = "[" + grupoSeleccionado + "] Asistencia · " + etiquetaAlumno;
+        setEstado("Registrando asistencia: " + etiquetaAlumno + "...", "");
       } else {
         const actividad = document.getElementById("inputActividad").value.trim();
         if (!actividad || calificacionSeleccionada === null) {
@@ -1546,15 +1654,15 @@
         payload.modo = "calificar";
         payload.actividad = actividad;
         payload.calificacion = calificacionSeleccionada;
-        etiquetaResumen = "[" + grupoSeleccionado + "] " + actividad + " (" + calificacionSeleccionada + ") · " + codigoQr;
-        setEstado("Guardando " + calificacionSeleccionada + " en '" + actividad + "'...", "");
+        etiquetaResumen = "[" + grupoSeleccionado + "] " + actividad + " (" + calificacionSeleccionada + ") · " + etiquetaAlumno;
+        setEstado("Guardando " + calificacionSeleccionada + " en '" + actividad + "': " + etiquetaAlumno + "...", "");
       }
 
       if (!navigator.onLine) {
         encolarRegistroOffline(payload);
         registrarActividadHoy(etiquetaResumen, true);
         actualizarIndicadorConexion(true);
-        mostrarRetroalimentacion("ok", "Guardado sin conexión en cola: " + codigoQr);
+        mostrarRetroalimentacion("ok", "Guardado sin conexión en cola: " + etiquetaAlumno);
         procesandoLectura = false;
         return;
       }
@@ -1563,13 +1671,27 @@
         const res = await apiPost(payload);
         actualizarIndicadorConexion(false);
 
+        if (res && res.nombre) {
+          nombreAlumno = String(res.nombre).trim();
+          if (idAlumno) {
+            mapaAlumnosActual[idAlumno] = nombreAlumno;
+            const cacheAct = leerMapaAlumnosCache(grupoSeleccionado);
+            cacheAct[idAlumno] = nombreAlumno;
+            guardarMapaAlumnosCache(grupoSeleccionado, cacheAct);
+          }
+          etiquetaAlumno = formatearEtiquetaAlumno(idAlumno, nombreAlumno);
+          etiquetaResumen = modoActual === "asistencia"
+            ? "[" + grupoSeleccionado + "] Asistencia · " + etiquetaAlumno
+            : "[" + grupoSeleccionado + "] " + payload.actividad + " (" + payload.calificacion + ") · " + etiquetaAlumno;
+        }
+
         if (!res || res.ok === false) {
           mostrarRetroalimentacion("err", (res && (res.mensaje || res.error)) || "Error al registrar.");
         } else if (res.duplicado === true || res.estado === "duplicado" || /ya registrado|duplicad/i.test(String(res.mensaje || ""))) {
-          mostrarRetroalimentacion("dup", res.mensaje || "Ya registrado: " + codigoQr);
+          mostrarRetroalimentacion("dup", res.mensaje || "Ya registrado: " + etiquetaAlumno);
         } else {
           registrarActividadHoy(etiquetaResumen, false);
-          mostrarRetroalimentacion("ok", res.mensaje || "Registrado: " + codigoQr);
+          mostrarRetroalimentacion("ok", res.mensaje || "Registrado: " + etiquetaAlumno);
         }
       } catch (err) {
         encolarRegistroOffline(payload);
@@ -1588,6 +1710,7 @@
       actualizarIndicadorConexion(false);
       sincronizarColaOffline();
       cargarHorario();
+      if (grupoSeleccionado) cargarAlumnosGrupo(grupoSeleccionado);
     });
 
     window.addEventListener("offline", () => {
